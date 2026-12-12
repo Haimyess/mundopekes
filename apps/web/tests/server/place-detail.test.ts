@@ -5,9 +5,11 @@ const PLACE_ID = '7e0169f7-46f3-4659-a59a-8631148f6260'
 let routeId = PLACE_ID
 let placeStatus: string | null = null
 let dataset: SearchDataset
+const calendarDays: { date: string; kind: string }[] = []
 
 vi.mock('../../server/utils/search-dataset', () => ({
   getSearchDataset: vi.fn(async () => dataset),
+  getCalendarDays: vi.fn(async () => calendarDays),
   getPlaceStatus: vi.fn(async () => placeStatus),
 }))
 

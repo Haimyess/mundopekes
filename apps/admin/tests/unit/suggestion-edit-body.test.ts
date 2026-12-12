@@ -1,3 +1,4 @@
+import { UNKNOWN_OPENING_HOURS } from '@mundopekes/core'
 import { describe, it, expect } from 'vitest'
 import { buildSaveBody, initEditForm } from '~/utils/suggestion-edit-body'
 import type { EditForm, SuggestionMetaForEdit } from '~/utils/suggestion-edit-body'
@@ -11,7 +12,7 @@ const baseForm = (): EditForm => ({
   age_range_ids: [1, 2],
   best_season: ['spring', 'summer'],
   stroller_friendly: true,
-  open_weekends: false,
+  opening_hours: UNKNOWN_OPENING_HOURS,
   is_free: false,
   schedule: 'Lunes–Viernes 9–17',
   meta_title_i18n: { es: 'Juegos en HaYarkon' },
@@ -29,7 +30,7 @@ const baseSuggestion = () => ({
   age_range: { ids: [1, 2] },
   best_season: ['spring', 'summer'],
   stroller_friendly: true,
-  open_weekends: false,
+  opening_hours: null as unknown,
   is_free: false,
   schedule: 'Lunes–Viernes 9–17',
   metadata: {},
@@ -142,5 +143,26 @@ describe('initEditForm', () => {
     expect(form.category_id).toBe('')
     expect(form.age_range_ids).toEqual([])
     expect(form.best_season).toEqual([])
+  })
+})
+
+describe('opening_hours', () => {
+  it('sends the structured opening hours in the PUT body', () => {
+    const openingHours = { ...UNKNOWN_OPENING_HOURS, mode: 'by_appointment' as const }
+    const body = buildSaveBody({ ...baseForm(), opening_hours: openingHours })
+    expect(body.opening_hours).toEqual(openingHours)
+    expect(body).not.toHaveProperty('open_weekends')
+  })
+
+  it('seeds opening_hours from the stored structured value', () => {
+    const form = initEditForm(
+      { ...baseSuggestion(), opening_hours: { version: 1, mode: 'temporarily_closed' } },
+      {}
+    )
+    expect(form.opening_hours.mode).toBe('temporarily_closed')
+  })
+
+  it('seeds opening_hours as unknown without any source', () => {
+    expect(initEditForm(baseSuggestion(), {}).opening_hours).toEqual(UNKNOWN_OPENING_HOURS)
   })
 })

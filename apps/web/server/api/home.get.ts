@@ -1,4 +1,5 @@
 import {
+  buildCalendarIndex,
   findUpcomingOccasion,
   HOME_CAROUSEL_MIN_ITEMS,
   homeContextWhen,
@@ -11,7 +12,7 @@ import {
   type SearchCriteria,
 } from '@mundopekes/core'
 import type { HomeCategorySection, HomeResponse, HomeSection } from '#shared/types/home'
-import { getSearchDataset, getUpcomingOccasions } from '../utils/search-dataset'
+import { getCalendarDays, getSearchDataset, getUpcomingOccasions } from '../utils/search-dataset'
 import {
   buildSearchRecords,
   toListedResultItem,
@@ -37,17 +38,19 @@ function buildSection(
 
 export default defineEventHandler(async (event): Promise<HomeResponse> => {
   const today = todayIn(ISRAEL_TIME_ZONE)
-  const [dataset, occasions] = await Promise.all([
+  const [dataset, occasions, calendarDays] = await Promise.all([
     getSearchDataset(event),
     getUpcomingOccasions(event, today),
+    getCalendarDays(event, today),
   ])
   const records = buildSearchRecords(dataset)
+  const calendar = buildCalendarIndex(calendarDays)
 
   const context = selectHomeContext(today, occasions)
   const contextWhen = homeContextWhen(context)
   const contextSection = buildSection(
     records,
-    { dateRange: resolveWhen(contextWhen, { today, occasions }) },
+    { dateRange: resolveWhen(contextWhen, { today, occasions }), calendar },
     { when: serializeWhen(contextWhen) }
   )
 

@@ -83,7 +83,22 @@ describe('buildSearchRecords', () => {
         { minMonths: 36, maxMonths: 71 },
         { minMonths: 72, maxMonths: 143 },
       ],
-      weeklyHours: { 0: [], 6: [{ start: 600, end: 960 }] },
+      hours: {
+        kind: 'structured',
+        openingHours: {
+          mode: 'regular',
+          seasons: [
+            {
+              from: '01-01',
+              to: '12-31',
+              weekly: {
+                sun: [],
+                sat: [{ open: '10:00', close: '16:00', audience: 'public' }],
+              },
+            },
+          ],
+        },
+      },
       amenities: ['stroller', 'wheelchair', 'parking', 'kosher', 'shade'],
       discounts: ['club', 'last-minute'],
       item: {
@@ -104,7 +119,7 @@ describe('buildSearchRecords', () => {
       categorySlugs: ['picnic', 'aire-libre'],
       isFree: true,
       price: 30,
-      weeklyHours: { 6: [], 0: [{ start: 360, end: 1200 }] },
+      hours: { kind: 'weekly', weekly: { 6: [], 0: [{ start: 360, end: 1200 }] } },
       amenities: ['stroller', 'wheelchair', 'parking', 'kosher', 'shade'],
       discounts: ['club', 'last-minute'],
       item: {
@@ -132,13 +147,44 @@ describe('buildSearchRecords', () => {
     ])
   })
 
+  it('prefers the structured opening hours stored on the activity', () => {
+    const openingHours = {
+      mode: 'by_appointment',
+      seasons: [],
+      dayTypes: {},
+      exceptions: [],
+      notesI18n: {},
+      verifiedAt: null,
+      sourceUrl: null,
+      version: 1,
+    }
+    const [record] = buildSearchRecords({
+      activities: [{ ...PICNIC, opening_hours: openingHours }],
+      places: [],
+      categories: [],
+    })
+    expect(record?.hours).toEqual({ kind: 'structured', openingHours })
+  })
+
+  it('ignores unknown structured hours and keeps the legacy schedule', () => {
+    const [record] = buildSearchRecords({
+      activities: [{ ...PICNIC, opening_hours: { mode: 'unknown' } }],
+      places: [],
+      categories: [],
+    })
+    expect(record?.hours?.kind).toBe('structured')
+  })
+
   it('falls back to the place hours when the activity has no schedule', () => {
     const [withoutSchedule] = buildSearchRecords({
       activities: [{ ...PICNIC, metadata: null }],
       places: [],
       categories: [],
     })
-    expect(withoutSchedule?.weeklyHours).toEqual({ 6: [], 0: [{ start: 360, end: 1200 }] })
+    expect(withoutSchedule?.hours).toEqual({
+      kind: 'weekly',
+      weekly: { 6: [], 0: [{ start: 360, end: 1200 }] },
+    })
     expect(withoutSchedule?.categorySlugs).toEqual([])
   })
 })

@@ -104,6 +104,7 @@ watch(
           :is-free="activity.isFree"
           :price="activity.price"
           :is-open-now="activity.hours.isOpenNow"
+          :status="activity.hours.status"
         />
         <ActivityShareModal :title="title" :url="shareUrl" />
       </div>

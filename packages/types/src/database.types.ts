@@ -19,6 +19,7 @@ export type Database = {
           is_free: boolean | null
           metadata: Json | null
           open_weekends: boolean | null
+          opening_hours: Json
           place_id: string
           price: number | null
           schedule: string | null
@@ -37,6 +38,7 @@ export type Database = {
           is_free?: boolean | null
           metadata?: Json | null
           open_weekends?: boolean | null
+          opening_hours?: Json
           place_id: string
           price?: number | null
           schedule?: string | null
@@ -55,6 +57,7 @@ export type Database = {
           is_free?: boolean | null
           metadata?: Json | null
           open_weekends?: boolean | null
+          opening_hours?: Json
           place_id?: string
           price?: number | null
           schedule?: string | null
@@ -306,6 +309,27 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      calendar_days: {
+        Row: {
+          created_at: string
+          date: string
+          kind: string
+          label_i18n: Json
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          kind: string
+          label_i18n?: Json
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          kind?: string
+          label_i18n?: Json
+        }
+        Relationships: []
       }
       categories: {
         Row: {
@@ -695,6 +719,7 @@ export type Database = {
           metadata: Json | null
           name_i18n: Json
           open_weekends: boolean | null
+          opening_hours: Json
           place_id: string | null
           possible_duplicate_activity_id: string | null
           possible_duplicate_of: string | null
@@ -723,6 +748,7 @@ export type Database = {
           metadata?: Json | null
           name_i18n?: Json
           open_weekends?: boolean | null
+          opening_hours?: Json
           place_id?: string | null
           possible_duplicate_activity_id?: string | null
           possible_duplicate_of?: string | null
@@ -751,6 +777,7 @@ export type Database = {
           metadata?: Json | null
           name_i18n?: Json
           open_weekends?: boolean | null
+          opening_hours?: Json
           place_id?: string | null
           possible_duplicate_activity_id?: string | null
           possible_duplicate_of?: string | null

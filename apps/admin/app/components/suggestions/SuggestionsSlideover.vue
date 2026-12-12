@@ -2,7 +2,10 @@
 <!-- Vista detallada de una sugerencia con acciones: aprobar, rechazar, eliminar -->
 
 <script setup lang="ts">
+import { opensOnWeekends, UNKNOWN_OPENING_HOURS } from '@mundopekes/core'
+import { resolveOpeningHours } from '@mundopekes/schemas'
 import type { Suggestion } from '~/composables/useSuggestions'
+import OpeningHoursEditor from '~/components/opening-hours/OpeningHoursEditor.vue'
 
 // const props = defineProps<{
 //   suggestion: Suggestion | null
@@ -151,7 +154,6 @@ const FORM_LABELS = computed(() => ({
   free: t('suggestionsSlideover.features.free'),
   options: t('suggestionsSlideover.featuresLabel'),
   strollerFriendly: t('suggestionsSlideover.features.strollerFriendly'),
-  openWeekends: t('suggestionsSlideover.form.openWeekendsLabel'),
   hasShadow: t('suggestionsSlideover.features.shadow'),
   hasBathrooms: t('suggestionsSlideover.features.bathrooms'),
   placeAttributes: t('entityForm.placeAttributes'),
@@ -168,21 +170,6 @@ const FORM_LABELS = computed(() => ({
     translationFailed: t('entityForm.i18nField.translationFailed'),
     manualLocked: t('entityForm.i18nField.manualLocked'),
   },
-  scheduleEditor: {
-    sectionLabel: t('entityForm.scheduleEditor.sectionLabel'),
-    hoursUnknown: t('entityForm.scheduleEditor.hoursUnknown'),
-    editManually: t('entityForm.scheduleEditor.editManually'),
-    backToGoogle: t('entityForm.scheduleEditor.backToGoogle'),
-    days: {
-      sunday: t('entityForm.scheduleEditor.days.sunday'),
-      monday: t('entityForm.scheduleEditor.days.monday'),
-      tuesday: t('entityForm.scheduleEditor.days.tuesday'),
-      wednesday: t('entityForm.scheduleEditor.days.wednesday'),
-      thursday: t('entityForm.scheduleEditor.days.thursday'),
-      friday: t('entityForm.scheduleEditor.days.friday'),
-      saturday: t('entityForm.scheduleEditor.days.saturday'),
-    },
-  },
   imageUploader: {
     addButton: t('entityForm.imageUploader.addButton'),
     addPlaceholder: t('entityForm.imageUploader.addPlaceholder'),
@@ -193,18 +180,6 @@ const FORM_LABELS = computed(() => ({
   },
 }))
 const allAgeId = computed(() => dbAgeRanges.value.find((a) => a.label_key === 'age.all')?.id)
-
-// Texto plano guardado en `schedule` — se arma con el idioma activo en el
-// momento de guardar (t() reactivo a locale.value), pero al ser un string ya
-// formateado queda fijo en ese idioma para esa sugerencia hasta que se
-// vuelva a guardar. Ver DAY_ES anterior, que siempre guardaba en español.
-const buildScheduleText = (schedule: WizardSchedule): string =>
-  SCHEDULE_DAYS.map((day) => {
-    const d = schedule[day]
-    return d.open ? `${t(`days.${day}`)}: ${d.start}–${d.end}` : null
-  })
-    .filter(Boolean)
-    .join(', ')
 
 const showRejectForm = ref(false)
 const rejectionReason = ref('')
@@ -301,7 +276,6 @@ const editForm = reactive({
   age_range_ids: [] as number[],
   best_season: [] as string[], // VALUES (spring, summer, …)
   stroller_friendly: false,
-  open_weekends: false,
   is_free: false,
   images: [] as string[],
   // Metadata fields
@@ -309,8 +283,7 @@ const editForm = reactive({
   meta_phone: '',
   meta_website: '',
   meta_activity_website: '',
-  schedule_structured: defaultSchedule() as WizardSchedule,
-  meta_hours_unknown: false,
+  opening_hours: UNKNOWN_OPENING_HOURS,
   meta_has_shadow: false,
   meta_has_bathrooms: false,
   meta_price: null as number | null,
@@ -333,7 +306,6 @@ const startEditing = () => {
   editForm.age_range_ids = [...((s.age_range as { ids?: number[] } | null)?.ids ?? [])]
   editForm.best_season = [...(s.best_season ?? [])]
   editForm.stroller_friendly = s.stroller_friendly
-  editForm.open_weekends = s.open_weekends
   editForm.is_free = s.is_free
   editForm.images = [...(s.images ?? [])]
   // Metadata
@@ -344,8 +316,7 @@ const startEditing = () => {
   // Per-day, per-field merge (not a shallow object merge) — guards against
   // suggestions with a day present but missing/empty start-end, which would
   // otherwise render as blank time inputs in the manual editor.
-  editForm.schedule_structured = mergeSchedule(m.schedule_structured)
-  editForm.meta_hours_unknown = m.hours_unknown === true
+  editForm.opening_hours = resolveOpeningHours(s.opening_hours, m)
   editForm.meta_has_shadow = m.has_shadow === true
   editForm.meta_has_bathrooms = m.has_bathrooms === true
   editForm.meta_price = m.price ?? null
@@ -356,8 +327,14 @@ const cancelEditing = () => {
   isEditing.value = false
 }
 
+const isOpeningHoursValid = ref(true)
+
 const saveEdit = async () => {
   if (!props.suggestion) return
+  if (!isOpeningHoursValid.value) {
+    toast.add({ title: t('openingHoursEditor.invalid'), color: 'error' })
+    return
+  }
   const suggestionId = props.suggestion.id
 
   // experience_for_existing_place: no place fields shown (see showPlaceIdentity
@@ -400,20 +377,17 @@ const saveEdit = async () => {
           age_range: { ids: editForm.age_range_ids },
           best_season: editForm.best_season,
           stroller_friendly: editForm.stroller_friendly,
-          open_weekends: editForm.open_weekends,
           is_free: editForm.is_free,
           images: editForm.images,
-          schedule: editForm.meta_hours_unknown
-            ? null
-            : buildScheduleText(editForm.schedule_structured),
+          opening_hours: editForm.opening_hours,
           // Partial metadata — PUT will MERGE with existing, not overwrite
           metadata: {
             title_i18n: editForm.meta_title_i18n,
             ...(isExistingPlace
               ? {}
               : { phone: editForm.meta_phone || null, website: editForm.meta_website || null }),
-            hours_unknown: editForm.meta_hours_unknown,
-            schedule_structured: editForm.meta_hours_unknown ? null : editForm.schedule_structured,
+            hours_unknown: editForm.opening_hours.mode === 'unknown',
+            schedule_structured: null,
             has_shadow: editForm.meta_has_shadow,
             has_bathrooms: editForm.meta_has_bathrooms,
             activity_website: editForm.meta_activity_website || null,
@@ -502,7 +476,7 @@ type SuggestionMeta = {
   opening_hours_text?: string[] | null
   photos?: string[] | null
   hours_unknown?: boolean | null
-  schedule_structured?: WizardSchedule | null
+  schedule_structured?: unknown
   has_shadow?: boolean | null
   has_bathrooms?: boolean | null
   price?: number | null
@@ -510,6 +484,12 @@ type SuggestionMeta = {
 
 const meta = computed<SuggestionMeta>(
   () => (props.suggestion?.metadata as SuggestionMeta | null) ?? {}
+)
+
+const isOpenOnWeekends = computed(() =>
+  props.suggestion
+    ? opensOnWeekends(resolveOpeningHours(props.suggestion.opening_hours, meta.value))
+    : false
 )
 
 // Returns the best available string from an i18n Record (he → es → en → first)
@@ -854,8 +834,8 @@ const pickI18n = (obj: Record<string, string> | null | undefined): string => {
               </div>
               <div class="flex items-center gap-2 text-sm">
                 <UIcon
-                  :name="suggestion.open_weekends ? 'i-lucide-check-circle' : 'i-lucide-circle'"
-                  :class="suggestion.open_weekends ? 'text-success-500' : 'text-(--ui-text-muted)'"
+                  :name="isOpenOnWeekends ? 'i-lucide-check-circle' : 'i-lucide-circle'"
+                  :class="isOpenOnWeekends ? 'text-success-500' : 'text-(--ui-text-muted)'"
                   class="size-4"
                 />
                 {{ t('suggestionsSlideover.features.weekends') }}
@@ -1009,12 +989,9 @@ const pickI18n = (obj: Record<string, string> | null | undefined): string => {
             v-model:website="editForm.meta_website"
             v-model:age-range-ids="editForm.age_range_ids"
             v-model:best-season="editForm.best_season"
-            v-model:schedule-structured="editForm.schedule_structured"
-            v-model:hours-unknown="editForm.meta_hours_unknown"
             v-model:is-free="editForm.is_free"
             v-model:price="editForm.meta_price"
             v-model:stroller-friendly="editForm.stroller_friendly"
-            v-model:open-weekends="editForm.open_weekends"
             v-model:has-shadow="editForm.meta_has_shadow"
             v-model:has-bathrooms="editForm.meta_has_bathrooms"
             v-model:activity-website="editForm.meta_activity_website"
@@ -1028,11 +1005,19 @@ const pickI18n = (obj: Record<string, string> | null | undefined): string => {
             :age-labels="AGE_LABELS"
             :season-labels="SEASON_LABELS"
             :all-age-id="allAgeId"
-            :google-hours-text="(meta.opening_hours_text ?? []).join('\n')"
             :google-photos="meta.photos ?? []"
             :upload-fn="uploadFromUrl"
             :labels="FORM_LABELS"
-          />
+          >
+            <template #hours>
+              <OpeningHoursEditor
+                v-model="editForm.opening_hours"
+                v-model:is-valid="isOpeningHoursValid"
+                id-prefix="suggestion-opening-hours"
+                :google-hours-text="(meta.opening_hours_text ?? []).join('\n')"
+              />
+            </template>
+          </UiEntityFormFields>
         </template>
       </div>
     </template>

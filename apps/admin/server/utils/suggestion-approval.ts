@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { translateI18nField } from './translate'
 import type { FieldI18nStatus } from './translate'
+import { openingHoursToJson, resolveOpeningHours } from '@mundopekes/schemas'
 import type { Json, Database } from '@mundopekes/types'
 
 type PlaceRow = Database['public']['Tables']['places']['Row']
@@ -24,7 +25,7 @@ export interface SuggestionRowForActivity {
   category_id: string | null
   is_free: boolean | null
   stroller_friendly: boolean | null
-  open_weekends: boolean | null
+  opening_hours?: unknown
   schedule: string | null
   images: string[] | null
   age_range: unknown
@@ -44,7 +45,7 @@ export interface ActivityFromSuggestion {
     is_free: boolean
     price: number | null
     stroller_friendly: boolean
-    open_weekends: boolean
+    opening_hours: Json
     schedule: string | null
     images: string[]
     status: 'approved'
@@ -99,7 +100,6 @@ export interface PlaceSuggestionRow {
   location: unknown
   metadata: unknown
   stroller_friendly: boolean | null
-  open_weekends: boolean | null
   flagged_possible_duplicate: boolean | null
 }
 
@@ -216,7 +216,6 @@ export async function createPlaceFromSuggestion(
       place_photo_url: meta.place_photo_url ?? null,
       photos: meta.photos?.length ? meta.photos : null,
       stroller_friendly: suggestion.stroller_friendly ?? false,
-      open_weekends: suggestion.open_weekends ?? false,
       has_shadow: meta.has_shadow ?? false,
       has_bathrooms: meta.has_bathrooms ?? false,
       hours_unknown: meta.hours_unknown === true,
@@ -257,7 +256,8 @@ export async function buildActivityInsertFromSuggestion(
     titleStatus = translated.status
   }
 
-  const hoursUnknown = meta.hours_unknown === true
+  const openingHours = resolveOpeningHours(suggestion.opening_hours, meta)
+  const hoursUnknown = openingHours.mode === 'unknown'
   const activityPrice: number | null = suggestion.is_free
     ? null
     : typeof meta.price === 'number'
@@ -277,7 +277,7 @@ export async function buildActivityInsertFromSuggestion(
       is_free: suggestion.is_free ?? true,
       price: activityPrice,
       stroller_friendly: suggestion.stroller_friendly ?? false,
-      open_weekends: suggestion.open_weekends ?? false,
+      opening_hours: openingHoursToJson(openingHours),
       schedule: hoursUnknown ? null : suggestion.schedule,
       images: imagesOverride ?? suggestion.images ?? [],
       status: 'approved',
@@ -288,7 +288,7 @@ export async function buildActivityInsertFromSuggestion(
       metadata: {
         from_suggestion: suggestion.id,
         hours_unknown: hoursUnknown,
-        schedule_structured: hoursUnknown ? null : (meta.schedule_structured ?? null),
+        schedule_structured: null,
         age_range_ids: ageRangeIds,
         has_shadow: meta.has_shadow ?? false,
         has_bathrooms: meta.has_bathrooms ?? false,

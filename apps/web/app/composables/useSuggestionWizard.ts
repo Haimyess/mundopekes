@@ -50,7 +50,6 @@ export interface ActivityDraftNew {
   stroller: boolean
   shadow: boolean
   bathrooms: boolean
-  weekends: boolean
   schedule: WizardSchedule
   hoursUnknown: boolean
   titleManual: string
@@ -124,7 +123,6 @@ export const defaultActivityDraft = (): ActivityDraftNew => ({
   stroller: false,
   shadow: false,
   bathrooms: false,
-  weekends: false,
   schedule: defaultSchedule(),
   hoursUnknown: false,
   titleManual: '',
@@ -328,7 +326,6 @@ export function useSuggestionWizard() {
     stroller_friendly: draft.stroller,
     has_shadow: draft.shadow,
     has_bathrooms: draft.bathrooms,
-    open_weekends: draft.weekends,
     schedule_structured: draft.hoursUnknown ? undefined : draft.schedule,
     metadata: {
       generated_title: activityDraftTitle(draft),

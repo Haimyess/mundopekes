@@ -1,6 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database, TablesUpdate } from '@mundopekes/types'
 import { getDeeplApiKey } from '../../../utils/admin-runtime-config'
+import { parseOpeningHoursInput } from '../../../utils/opening-hours-input'
 import { translateI18nField } from '../../../utils/translate'
 import type { FieldI18nStatus } from '../../../utils/translate'
 
@@ -9,6 +10,8 @@ export default defineEventHandler(async (event) => {
   if (!id) throw createError({ statusCode: 400, message: 'ID requerido' })
 
   const body = await readBody(event)
+  const openingHours =
+    body.opening_hours === undefined ? undefined : parseOpeningHoursInput(body.opening_hours)
   const supabase = await serverSupabaseClient<Database>(event)
   const deeplApiKey = getDeeplApiKey(event)
 
@@ -120,7 +123,7 @@ export default defineEventHandler(async (event) => {
   if (body.type !== undefined) update.type = body.type
   if (body.best_season !== undefined) update.best_season = body.best_season
   if (body.stroller_friendly !== undefined) update.stroller_friendly = body.stroller_friendly
-  if (body.open_weekends !== undefined) update.open_weekends = body.open_weekends
+  if (openingHours !== undefined) u.opening_hours = openingHours
   if (body.is_free !== undefined) update.is_free = body.is_free
   if (body.schedule !== undefined) update.schedule = body.schedule
   if (body.images !== undefined) update.images = body.images

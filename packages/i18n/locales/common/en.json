@@ -10,6 +10,14 @@
     "invalidOption": "Select a valid option",
     "selectAtLeastOne": "Select at least one option",
     "invalidNumber": "Enter a valid number",
-    "payloadTooLarge": "The submitted data is too large"
+    "payloadTooLarge": "The submitted data is too large",
+    "invalidTime": "Use the HH:MM format, for example 09:30",
+    "invalidMonthDay": "Use the MM-DD format with a real date, for example 11-01",
+    "invalidDate": "Enter a valid date",
+    "invalidDateRange": "The end date can't be before the start date",
+    "lastEntryOutsideSlot": "Last entry must be between opening and closing",
+    "overlappingSlots": "This day's time slots overlap",
+    "overlappingSeasons": "Seasons overlap",
+    "missingSeasons": "Add at least one season"
   }
 }

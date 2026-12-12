@@ -215,7 +215,24 @@
     },
     "aboutActivity": "על הפעילות",
     "moreAtPlace": "עוד ב{place}",
-    "venue": "מקום"
+    "venue": "מקום",
+    "openUntil": "פתוח עכשיו · נסגר ב-{time}",
+    "openUntilNextDay": "פתוח עכשיו · נסגר ב-{time} אחרי חצות",
+    "lastEntry": "כניסה אחרונה {time}",
+    "opensToday": "סגור · נפתח היום ב-{time}",
+    "opensTomorrow": "סגור · נפתח מחר ב-{time}",
+    "opensOn": "סגור · נפתח ב{day} ב-{time}",
+    "byAppointment": "בתיאום מראש בלבד",
+    "temporarilyClosed": "סגור זמנית",
+    "specialDays": "ימים מיוחדים",
+    "specialHours": "שעות מיוחדות",
+    "verifiedOn": "השעות אומתו ב-{date}",
+    "dayKinds": {
+      "chag": "חג",
+      "erev_chag": "ערב חג",
+      "chol_hamoed": "חול המועד",
+      "school_vacation": "חופשת בתי ספר"
+    }
   },
   "map": {
     "unavailable": "המפה לא זמינה כרגע."

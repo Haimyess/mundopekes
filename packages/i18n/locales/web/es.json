@@ -215,7 +215,24 @@
     },
     "aboutActivity": "Sobre la actividad",
     "moreAtPlace": "Más en {place}",
-    "venue": "Lugar"
+    "venue": "Lugar",
+    "openUntil": "Abierto ahora · cierra a las {time}",
+    "openUntilNextDay": "Abierto ahora · cierra a las {time} de la madrugada",
+    "lastEntry": "última entrada {time}",
+    "opensToday": "Cerrado · abre hoy a las {time}",
+    "opensTomorrow": "Cerrado · abre mañana a las {time}",
+    "opensOn": "Cerrado · abre el {day} a las {time}",
+    "byAppointment": "Solo con reserva previa",
+    "temporarilyClosed": "Cerrado temporalmente",
+    "specialDays": "Días especiales",
+    "specialHours": "Horario especial",
+    "verifiedOn": "Horario verificado el {date}",
+    "dayKinds": {
+      "chag": "Feriado",
+      "erev_chag": "Víspera de feriado",
+      "chol_hamoed": "Jol HaMoed",
+      "school_vacation": "Vacaciones escolares"
+    }
   },
   "map": {
     "unavailable": "El mapa no está disponible ahora mismo."

@@ -5,6 +5,8 @@
  * toda esa info viene de joins con places, cities, categories, age_ranges y seasons.
  */
 
+import { opensOnWeekends } from '@mundopekes/core'
+import { parseOpeningHours } from '@mundopekes/schemas'
 import type { Activity } from '~/types'
 
 // Campos base compartidos por ACTIVITY_SELECT — separados del embed de
@@ -18,7 +20,7 @@ export const ACTIVITY_SELECT_BASE = `
   price,
   is_free,
   stroller_friendly,
-  open_weekends,
+  opening_hours,
   schedule,
   images,
   status,
@@ -52,7 +54,7 @@ export const ACTIVITY_LIST_SELECT_BASE = `
   price,
   is_free,
   stroller_friendly,
-  open_weekends,
+  opening_hours,
   images,
   status,
   created_at,
@@ -115,7 +117,7 @@ export const ACTIVITY_CARD_SELECT = `
   price,
   is_free,
   stroller_friendly,
-  open_weekends,
+  opening_hours,
   images,
   status,
   created_at,
@@ -141,7 +143,8 @@ export const normalizeActivity = (raw: any): Activity => ({
   price: raw.price ?? null,
   is_free: raw.is_free ?? false,
   stroller_friendly: raw.stroller_friendly ?? false,
-  open_weekends: raw.open_weekends ?? false,
+  opening_hours: parseOpeningHours(raw.opening_hours),
+  open_weekends: opensOnWeekends(parseOpeningHours(raw.opening_hours)),
   schedule: raw.schedule ?? null,
   images: raw.images ?? [],
   status: raw.status ?? 'approved',

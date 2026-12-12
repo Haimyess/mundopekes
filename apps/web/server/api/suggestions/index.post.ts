@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import { serverSupabaseClient } from '#supabase/server'
+import { openingHoursToJson, wizardScheduleToOpeningHours } from '@mundopekes/schemas'
 // findPlaceDuplicates / findExperienceDuplicates come from
 // layers/domain/server/utils/duplicate-detection.ts via Nitro's cross-layer
 // server/utils auto-import (same mechanism that exposes checkRateLimit here).
@@ -36,7 +37,6 @@ const newActivitySchema = z.object({
   stroller_friendly: z.boolean().default(false),
   has_shadow: z.boolean().default(false),
   has_bathrooms: z.boolean().default(false),
-  open_weekends: z.boolean().default(false),
   schedule_structured: wizardScheduleSchema.nullish(),
   metadata: z
     .object({
@@ -176,7 +176,9 @@ function buildActivitySharedFields(a: NewActivity, locale: string | undefined) {
     type: a.type ?? [],
     best_season: a.best_season ?? [],
     stroller_friendly: a.stroller_friendly ?? false,
-    open_weekends: a.open_weekends ?? false,
+    opening_hours: openingHoursToJson(
+      wizardScheduleToOpeningHours(a.schedule_structured, { hoursUnknown })
+    ),
     is_free: a.is_free ?? true,
     schedule: hoursUnknown ? '' : buildScheduleText(a.schedule_structured, locale),
     images: [] as string[],

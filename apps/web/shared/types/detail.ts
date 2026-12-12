@@ -1,7 +1,11 @@
 import type {
   GeoPoint,
+  IsoDate,
+  OpeningHoursMode,
+  OpeningStatus,
   SearchAmenity,
   SearchDiscount,
+  SpecialDay,
   Weekday,
   WeeklyHours,
 } from '@mundopekes/core'
@@ -19,6 +23,11 @@ export interface DetailHours {
   weekly: WeeklyHours | null
   isOpenNow: boolean | null
   today: Weekday
+  status: OpeningStatus
+  mode: OpeningHoursMode | null
+  specialDays: SpecialDay[]
+  notes: LocalizedText | null
+  verifiedAt: IsoDate | null
 }
 
 export interface PlaceDetail {

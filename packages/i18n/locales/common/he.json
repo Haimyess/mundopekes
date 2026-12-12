@@ -10,6 +10,14 @@
     "invalidOption": "יש לבחור אפשרות תקינה",
     "selectAtLeastOne": "יש לבחור לפחות אפשרות אחת",
     "invalidNumber": "יש להזין מספר תקין",
-    "payloadTooLarge": "הנתונים שנשלחו גדולים מדי"
+    "payloadTooLarge": "הנתונים שנשלחו גדולים מדי",
+    "invalidTime": "יש להשתמש בפורמט HH:MM, לדוגמה 09:30",
+    "invalidMonthDay": "יש להשתמש בפורמט MM-DD עם תאריך קיים, לדוגמה 11-01",
+    "invalidDate": "יש להזין תאריך תקין",
+    "invalidDateRange": "תאריך הסיום לא יכול להיות לפני תאריך ההתחלה",
+    "lastEntryOutsideSlot": "הכניסה האחרונה חייבת להיות בין הפתיחה לסגירה",
+    "overlappingSlots": "טווחי השעות של יום זה חופפים",
+    "overlappingSeasons": "העונות חופפות",
+    "missingSeasons": "יש להוסיף לפחות עונה אחת"
   }
 }

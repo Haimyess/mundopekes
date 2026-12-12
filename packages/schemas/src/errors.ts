@@ -10,6 +10,14 @@ export const VALIDATION_ERRORS = {
   selectAtLeastOne: 'validation.selectAtLeastOne',
   invalidNumber: 'validation.invalidNumber',
   payloadTooLarge: 'validation.payloadTooLarge',
+  invalidTime: 'validation.invalidTime',
+  invalidMonthDay: 'validation.invalidMonthDay',
+  invalidDate: 'validation.invalidDate',
+  invalidDateRange: 'validation.invalidDateRange',
+  lastEntryOutsideSlot: 'validation.lastEntryOutsideSlot',
+  overlappingSlots: 'validation.overlappingSlots',
+  overlappingSeasons: 'validation.overlappingSeasons',
+  missingSeasons: 'validation.missingSeasons',
 } as const
 
 export type ValidationErrorKey = (typeof VALIDATION_ERRORS)[keyof typeof VALIDATION_ERRORS]

@@ -26,7 +26,7 @@ export interface Activity {
   price: number | null
   is_free: boolean
   stroller_friendly: boolean
-  open_weekends: boolean
+  opening_hours: unknown
   schedule: string | null
   images: string[]
   status: 'pending' | 'approved' | 'rejected'

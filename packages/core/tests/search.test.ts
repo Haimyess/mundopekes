@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isAvailableInRange, searchRecords, type SearchCriteria, type SearchRecord } from '../src'
+import {
+  buildCalendarIndex,
+  isAvailableInRange,
+  searchRecords,
+  type HoursSource,
+  type OpeningHours,
+  type SearchCriteria,
+  type SearchRecord,
+  type WeeklyHours,
+} from '../src'
 
 const PRESCHOOL = { minMonths: 36, maxMonths: 71 }
 const SCHOOL = { minMonths: 72, maxMonths: 143 }
@@ -12,7 +21,7 @@ function record(overrides: Partial<SearchRecord> & { id: string }): SearchRecord
     isFree: false,
     price: null,
     ageRanges: [PRESCHOOL, SCHOOL],
-    weeklyHours: null,
+    hours: null,
     amenities: [],
     discounts: [],
     location: null,
@@ -23,14 +32,18 @@ function record(overrides: Partial<SearchRecord> & { id: string }): SearchRecord
 
 const BASE: SearchCriteria = { childAges: [], sort: 'recommended' }
 
+const weekly = (hours: WeeklyHours): HoursSource => ({ kind: 'weekly', weekly: hours })
+
 const ids = (result: ReturnType<typeof searchRecords>) => result.hits.map(({ record }) => record.id)
 
 describe('isAvailableInRange', () => {
-  const weekendClosed = { 5: [], 6: [], 1: [{ start: 540, end: 1020 }] }
+  const weekendClosed = weekly({ 5: [], 6: [], 1: [{ start: 540, end: 1020 }] })
 
   it('keeps records without hours or with unknown days', () => {
     expect(isAvailableInRange(null, { from: '2026-11-13', to: '2026-11-14' })).toBe(true)
-    expect(isAvailableInRange({ 5: [] }, { from: '2026-11-13', to: '2026-11-14' })).toBe(true)
+    expect(isAvailableInRange(weekly({ 5: [] }), { from: '2026-11-13', to: '2026-11-14' })).toBe(
+      true
+    )
   })
 
   it('drops records closed on every day of the range', () => {
@@ -121,7 +134,7 @@ describe('searchRecords', () => {
   })
 
   it('filters by date range using the weekly hours', () => {
-    const closedSaturday = record({ id: 'closed', weeklyHours: { 6: [] } })
+    const closedSaturday = record({ id: 'closed', hours: weekly({ 6: [] }) })
     const result = searchRecords([closedSaturday, records[0]!], {
       ...BASE,
       dateRange: { from: '2026-11-14', to: '2026-11-14' },
@@ -171,12 +184,12 @@ describe('searchRecords', () => {
   })
 
   it('keeps only records known to be open at the given moment', () => {
-    const open = record({ id: 'open', weeklyHours: { 1: [{ start: 540, end: 1020 }] } })
-    const closed = record({ id: 'closed', weeklyHours: { 1: [] } })
+    const open = record({ id: 'open', hours: weekly({ 1: [{ start: 540, end: 1020 }] }) })
+    const closed = record({ id: 'closed', hours: weekly({ 1: [] }) })
     const unknown = record({ id: 'unknown' })
     const result = searchRecords([open, closed, unknown], {
       ...BASE,
-      openAt: { weekday: 1, minutes: 600 },
+      openAt: { date: '2026-11-16', weekday: 1, minutes: 600 },
     })
     expect(ids(result)).toEqual(['open'])
   })
@@ -240,5 +253,70 @@ describe('searchRecords', () => {
       bounds: { south: 32, west: 34.7, north: 32.2, east: 34.9 },
     })
     expect(ids(result)).toEqual(['inside'])
+  })
+})
+
+describe('searchRecords with structured opening hours', () => {
+  const structured = (openingHours: Partial<OpeningHours>): HoursSource => ({
+    kind: 'structured',
+    openingHours: {
+      version: 1,
+      mode: 'regular',
+      seasons: [],
+      dayTypes: {},
+      exceptions: [],
+      notesI18n: {},
+      verifiedAt: null,
+      sourceUrl: null,
+      ...openingHours,
+    },
+  })
+  const fridayOnly = structured({
+    seasons: [
+      {
+        from: '01-01',
+        to: '12-31',
+        weekly: { fri: [{ open: '10:00', close: '14:00', audience: 'public' }] },
+      },
+    ],
+    dayTypes: { chag: 'closed' },
+  })
+  const calendar = buildCalendarIndex([{ date: '2026-11-13', kind: 'chag' }])
+
+  it('drops records closed by a holiday rule during the whole range', () => {
+    const criteria = { ...BASE, dateRange: { from: '2026-11-13', to: '2026-11-14' } }
+    expect(ids(searchRecords([record({ id: 'friday', hours: fridayOnly })], criteria))).toEqual([
+      'friday',
+    ])
+    expect(
+      ids(searchRecords([record({ id: 'friday', hours: fridayOnly })], { ...criteria, calendar }))
+    ).toEqual([])
+  })
+
+  it('keeps appointment-only records in date searches but not in open-now searches', () => {
+    const appointment = record({ id: 'appointment', hours: structured({ mode: 'by_appointment' }) })
+    expect(
+      ids(
+        searchRecords([appointment], {
+          ...BASE,
+          dateRange: { from: '2026-11-13', to: '2026-11-14' },
+        })
+      )
+    ).toEqual(['appointment'])
+    expect(
+      ids(
+        searchRecords([appointment], {
+          ...BASE,
+          openAt: { date: '2026-11-13', weekday: 5, minutes: 660 },
+        })
+      )
+    ).toEqual([])
+  })
+
+  it('drops temporarily closed records from date searches', () => {
+    const closed = record({ id: 'closed', hours: structured({ mode: 'temporarily_closed' }) })
+    expect(
+      ids(searchRecords([closed], { ...BASE, dateRange: { from: '2026-11-13', to: '2026-11-14' } }))
+    ).toEqual([])
   })
 })

@@ -17,7 +17,7 @@ export interface Suggestion {
   type: string[]
   best_season: string[]
   stroller_friendly: boolean
-  open_weekends: boolean
+  opening_hours: unknown
   is_free: boolean
   schedule?: string
   images: string[]

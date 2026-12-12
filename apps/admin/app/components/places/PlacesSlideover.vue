@@ -42,7 +42,6 @@ const labels = computed(() => ({
   free: t('entityForm.free'),
   options: t('entityForm.options'),
   strollerFriendly: t('entityForm.strollerFriendly'),
-  openWeekends: t('entityForm.openWeekends'),
   hasShadow: t('entityForm.hasShadow'),
   hasBathrooms: t('entityForm.hasBathrooms'),
   placeAttributes: t('entityForm.placeAttributes'),
@@ -58,21 +57,6 @@ const labels = computed(() => ({
     autoTranslated: t('entityForm.i18nField.autoTranslated'),
     translationFailed: t('entityForm.i18nField.translationFailed'),
     manualLocked: t('entityForm.i18nField.manualLocked'),
-  },
-  scheduleEditor: {
-    sectionLabel: t('entityForm.scheduleEditor.sectionLabel'),
-    hoursUnknown: t('entityForm.scheduleEditor.hoursUnknown'),
-    editManually: t('entityForm.scheduleEditor.editManually'),
-    backToGoogle: t('entityForm.scheduleEditor.backToGoogle'),
-    days: {
-      sunday: t('entityForm.scheduleEditor.days.sunday'),
-      monday: t('entityForm.scheduleEditor.days.monday'),
-      tuesday: t('entityForm.scheduleEditor.days.tuesday'),
-      wednesday: t('entityForm.scheduleEditor.days.wednesday'),
-      thursday: t('entityForm.scheduleEditor.days.thursday'),
-      friday: t('entityForm.scheduleEditor.days.friday'),
-      saturday: t('entityForm.scheduleEditor.days.saturday'),
-    },
   },
   imageUploader: {
     addButton: t('entityForm.imageUploader.addButton'),
@@ -332,12 +316,8 @@ const save = async () => {
           :age-range-ids="[]"
           :best-season="[]"
           :stroller-friendly="false"
-          :open-weekends="false"
           :has-shadow="false"
-          :schedule-structured="defaultSchedule()"
-          :hours-unknown="false"
           :city-options="cities ?? []"
-          :google-hours-text="(form.metadata.opening_hours_text ?? []).join('\n')"
           :google-photos="googlePhotos"
           :upload-fn="uploadFromUrl"
           :age-range-options="[]"

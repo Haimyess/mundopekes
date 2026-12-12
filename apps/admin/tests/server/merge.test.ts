@@ -69,7 +69,7 @@ const makeSuggestion = (overrides: Record<string, unknown> = {}) => ({
   best_season: ['spring'],
   is_free: true,
   stroller_friendly: true,
-  open_weekends: false,
+  opening_hours: { version: 1, mode: 'unknown' },
   schedule: null,
   images: [],
   metadata: { title_i18n: { es: 'Toboganes' } },
@@ -462,12 +462,10 @@ describe('POST /api/suggestions/:id/merge — target_activity_id', () => {
         return {
           select: vi.fn(() => ({
             eq: vi.fn(() => ({
-              single: vi
-                .fn()
-                .mockResolvedValue({
-                  data: activity,
-                  error: activity ? null : { message: 'not found' },
-                }),
+              single: vi.fn().mockResolvedValue({
+                data: activity,
+                error: activity ? null : { message: 'not found' },
+              }),
             })),
           })),
           insert: vi.fn((data) => {

@@ -3,8 +3,6 @@
 // SuggestionsSlideover: edades, temporadas, gratis/precio, horario, checkboxes
 // de opciones e imágenes. Sin i18n propio — todas las etiquetas llegan por prop,
 // igual que el resto de los componentes Ui* de este directorio.
-import type { WizardSchedule } from '../../../domain/types/schedule'
-import type { ScheduleEditorLabels } from './ScheduleEditor.vue'
 import type { ImageUploaderLabels } from './ImageUploader.vue'
 
 interface AgeOption {
@@ -19,12 +17,9 @@ interface SeasonOption {
 const props = defineProps<{
   ageRangeIds: number[]
   bestSeason: string[]
-  scheduleStructured: WizardSchedule
-  hoursUnknown: boolean
   isFree: boolean
   price: number | null
   strollerFriendly: boolean
-  openWeekends: boolean
   hasShadow: boolean
   hasBathrooms: boolean
   website?: string | null
@@ -35,7 +30,6 @@ const props = defineProps<{
   ageLabels?: Record<string, string>
   seasonLabels?: Record<string, string>
   allAgeId?: number
-  googleHoursText?: string
   googlePhotos?: string[]
   uploadFn?: (url: string) => Promise<string>
 
@@ -45,25 +39,20 @@ const props = defineProps<{
   freeLabel: string
   optionsLabel: string
   strollerFriendlyLabel: string
-  openWeekendsLabel: string
   hasShadowLabel: string
   hasBathroomsLabel: string
   websiteLabel?: string
   imagesLabel?: string
   loadingLabel?: string
-  scheduleLabels?: ScheduleEditorLabels
   imageUploaderLabels?: ImageUploaderLabels
 }>()
 
 const emit = defineEmits<{
   'update:ageRangeIds': [value: number[]]
   'update:bestSeason': [value: string[]]
-  'update:scheduleStructured': [value: WizardSchedule]
-  'update:hoursUnknown': [value: boolean]
   'update:isFree': [value: boolean]
   'update:price': [value: number | null]
   'update:strollerFriendly': [value: boolean]
-  'update:openWeekends': [value: boolean]
   'update:hasShadow': [value: boolean]
   'update:hasBathrooms': [value: boolean]
   'update:website': [value: string]
@@ -77,14 +66,6 @@ const ageRangeIdsProxy = computed({
 const bestSeasonProxy = computed({
   get: () => props.bestSeason,
   set: (v: string[]) => emit('update:bestSeason', v),
-})
-const scheduleStructuredProxy = computed({
-  get: () => props.scheduleStructured,
-  set: (v: WizardSchedule) => emit('update:scheduleStructured', v),
-})
-const hoursUnknownProxy = computed({
-  get: () => props.hoursUnknown,
-  set: (v: boolean) => emit('update:hoursUnknown', v),
 })
 // Gratis/precio son mutuamente excluyentes — misma regla que antes vivía
 // suelta en cada Slideover, ahora centralizada acá.
@@ -105,10 +86,6 @@ const priceProxy = computed({
 const strollerFriendlyProxy = computed({
   get: () => props.strollerFriendly,
   set: (v: boolean) => emit('update:strollerFriendly', v),
-})
-const openWeekendsProxy = computed({
-  get: () => props.openWeekends,
-  set: (v: boolean) => emit('update:openWeekends', v),
 })
 const hasShadowProxy = computed({
   get: () => props.hasShadow,
@@ -165,12 +142,7 @@ const websiteProxy = computed({
     </div>
   </UFormField>
 
-  <UiScheduleEditor
-    v-model:schedule="scheduleStructuredProxy"
-    v-model:hours-unknown="hoursUnknownProxy"
-    :google-hours-text="googleHoursText ?? ''"
-    :labels="scheduleLabels"
-  />
+  <slot name="hours" />
 
   <UFormField v-if="websiteLabel" :label="websiteLabel">
     <UInput v-model="websiteProxy" placeholder="https://..." class="w-full" />
@@ -179,7 +151,6 @@ const websiteProxy = computed({
   <UFormField :label="optionsLabel">
     <div class="flex flex-col gap-2">
       <UCheckbox v-model="strollerFriendlyProxy" :label="strollerFriendlyLabel" />
-      <UCheckbox v-model="openWeekendsProxy" :label="openWeekendsLabel" />
       <UCheckbox v-model="hasShadowProxy" :label="hasShadowLabel" />
       <UCheckbox v-model="hasBathroomsProxy" :label="hasBathroomsLabel" />
     </div>

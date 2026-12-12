@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { UNKNOWN_OPENING_HOURS } from '@mundopekes/core'
+import { resolveOpeningHours } from '@mundopekes/schemas'
 import type { Activity, Place } from '~/types'
-// WizardSchedule y defaultSchedule se auto-importan desde layers/domain/types/schedule
+import OpeningHoursEditor from '~/components/opening-hours/OpeningHoursEditor.vue'
 import PlacesSlideover from '~/components/places/PlacesSlideover.vue'
 
 const props = defineProps<{
@@ -57,7 +59,6 @@ const FORM_LABELS = computed(() => ({
   free: t('activitiesSlideover.form.free'),
   options: t('activitiesSlideover.form.options'),
   strollerFriendly: t('activitiesSlideover.form.strollerFriendly'),
-  openWeekends: t('activitiesSlideover.form.openWeekends'),
   hasShadow: t('activitiesSlideover.form.hasShade'),
   hasBathrooms: t('activitiesSlideover.form.hasBathrooms'),
   placeAttributes: t('entityForm.placeAttributes'),
@@ -74,21 +75,6 @@ const FORM_LABELS = computed(() => ({
     translationFailed: t('entityForm.i18nField.translationFailed'),
     manualLocked: t('entityForm.i18nField.manualLocked'),
   },
-  scheduleEditor: {
-    sectionLabel: t('entityForm.scheduleEditor.sectionLabel'),
-    hoursUnknown: t('entityForm.scheduleEditor.hoursUnknown'),
-    editManually: t('entityForm.scheduleEditor.editManually'),
-    backToGoogle: t('entityForm.scheduleEditor.backToGoogle'),
-    days: {
-      sunday: t('entityForm.scheduleEditor.days.sunday'),
-      monday: t('entityForm.scheduleEditor.days.monday'),
-      tuesday: t('entityForm.scheduleEditor.days.tuesday'),
-      wednesday: t('entityForm.scheduleEditor.days.wednesday'),
-      thursday: t('entityForm.scheduleEditor.days.thursday'),
-      friday: t('entityForm.scheduleEditor.days.friday'),
-      saturday: t('entityForm.scheduleEditor.days.saturday'),
-    },
-  },
   imageUploader: {
     addButton: t('entityForm.imageUploader.addButton'),
     addPlaceholder: t('entityForm.imageUploader.addPlaceholder'),
@@ -102,7 +88,7 @@ const FORM_LABELS = computed(() => ({
 type ActivityDuplicateMatch = { id: string; title: string; confidence: string; reason: string }
 
 interface ActivityMeta {
-  schedule_structured?: WizardSchedule | null
+  schedule_structured?: unknown
   hours_unknown?: boolean | null
   has_shadow?: boolean | null
   has_bathrooms?: boolean | null
@@ -121,15 +107,13 @@ const form = reactive({
   price: null as number | null,
   is_free: true,
   stroller_friendly: false,
-  open_weekends: false,
   status: 'approved' as 'pending' | 'approved' | 'rejected',
   schedule: '',
   images: [] as string[],
   // Parity fields
   age_range_ids: [] as number[],
   best_season: [] as string[],
-  schedule_structured: defaultSchedule() as WizardSchedule,
-  hours_unknown: false,
+  opening_hours: UNKNOWN_OPENING_HOURS,
   has_shadow: false,
   has_bathrooms: false,
   // website vive en metadata.website (no es columna real de activities) —
@@ -228,12 +212,8 @@ watch(
     if (meta?.stroller_friendly === true) form.stroller_friendly = true
     if (meta?.has_bathrooms === true) form.has_bathrooms = true
     if (meta?.has_shadow === true) form.has_shadow = true
-    if (meta?.open_weekends === true) form.open_weekends = true
-    if (meta?.hours_unknown === true) {
-      form.hours_unknown = true
-    } else if (meta?.schedule_structured) {
-      form.schedule_structured = mergeSchedule(meta.schedule_structured as Partial<WizardSchedule>)
-    }
+    const placeHours = resolveOpeningHours(meta?.opening_hours, meta)
+    if (placeHours.mode !== 'unknown') form.opening_hours = placeHours
     const desc = meta?.description_i18n as Record<string, string> | undefined
     if (desc && !Object.values(form.description_i18n).some((v) => v?.trim()))
       form.description_i18n = { ...desc }
@@ -259,14 +239,12 @@ watch(
       form.price = val.price
       form.is_free = val.is_free
       form.stroller_friendly = val.stroller_friendly
-      form.open_weekends = val.open_weekends
       form.status = val.status
       form.schedule = val.schedule ?? ''
       form.images = [...(val.images ?? [])]
       form.age_range_ids = (v.activity_age_ranges ?? []).map((r) => r.age_range.id)
       form.best_season = (v.activity_seasons ?? []).map((r) => r.season.value)
-      form.schedule_structured = mergeSchedule(meta.schedule_structured)
-      form.hours_unknown = meta.hours_unknown === true
+      form.opening_hours = resolveOpeningHours(val.opening_hours, meta)
       form.has_shadow = meta.has_shadow === true
       form.has_bathrooms = meta.has_bathrooms === true
       form.website = meta.website ?? ''
@@ -280,14 +258,12 @@ watch(
       form.price = null
       form.is_free = true
       form.stroller_friendly = false
-      form.open_weekends = false
       form.status = 'approved'
       form.schedule = ''
       form.images = []
       form.age_range_ids = []
       form.best_season = []
-      form.schedule_structured = defaultSchedule()
-      form.hours_unknown = false
+      form.opening_hours = UNKNOWN_OPENING_HOURS
       form.has_shadow = false
       form.has_bathrooms = false
       form.website = ''
@@ -306,7 +282,13 @@ const openCreatePlace = async () => {
   }
 }
 
+const isOpeningHoursValid = ref(true)
+
 const save = async () => {
+  if (!isOpeningHoursValid.value) {
+    toast.add({ title: t('openingHoursEditor.invalid'), color: 'error' })
+    return
+  }
   if (!hasI18nContent(form.title_i18n)) {
     toast.add({ title: t('activitiesSlideover.toast.titleRequired'), color: 'error' })
     return
@@ -326,7 +308,7 @@ const save = async () => {
     price: form.price,
     is_free: form.is_free,
     stroller_friendly: form.stroller_friendly,
-    open_weekends: form.open_weekends,
+    opening_hours: form.opening_hours,
     status: form.status,
     schedule: form.schedule,
     images: form.images,
@@ -334,8 +316,8 @@ const save = async () => {
     age_range_ids: form.age_range_ids,
     best_season: form.best_season,
     metadata: {
-      schedule_structured: form.hours_unknown ? null : form.schedule_structured,
-      hours_unknown: form.hours_unknown,
+      schedule_structured: null,
+      hours_unknown: form.opening_hours.mode === 'unknown',
       has_shadow: form.has_shadow,
       has_bathrooms: form.has_bathrooms,
       website: form.website || null,
@@ -449,12 +431,9 @@ const save = async () => {
           v-model:category-id="form.category_id"
           v-model:age-range-ids="form.age_range_ids"
           v-model:best-season="form.best_season"
-          v-model:schedule-structured="form.schedule_structured"
-          v-model:hours-unknown="form.hours_unknown"
           v-model:is-free="form.is_free"
           v-model:price="form.price"
           v-model:stroller-friendly="form.stroller_friendly"
-          v-model:open-weekends="form.open_weekends"
           v-model:has-shadow="form.has_shadow"
           v-model:has-bathrooms="form.has_bathrooms"
           v-model:activity-website="form.website"
@@ -466,12 +445,20 @@ const save = async () => {
           :age-labels="AGE_LABELS"
           :season-labels="SEASON_LABELS"
           :all-age-id="allAgeId"
-          :google-hours-text="googleHoursText"
           :google-photos="googlePhotos"
           :upload-fn="uploadFromUrl"
           :labels="FORM_LABELS"
           :locale="locale"
-        />
+        >
+          <template #hours>
+            <OpeningHoursEditor
+              v-model="form.opening_hours"
+              v-model:is-valid="isOpeningHoursValid"
+              id-prefix="activity-opening-hours"
+              :google-hours-text="googleHoursText"
+            />
+          </template>
+        </UiEntityFormFields>
       </div>
     </template>
 

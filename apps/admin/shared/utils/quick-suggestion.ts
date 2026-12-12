@@ -1,3 +1,5 @@
+import { hasKnownOpeningHours } from '@mundopekes/schemas'
+
 export const QUICK_SUGGESTION_SOURCE = 'quick'
 
 export const QUICK_SUGGESTION_FIELDS = ['location', 'category', 'ages', 'hours', 'title'] as const
@@ -7,6 +9,7 @@ export type QuickSuggestionField = (typeof QUICK_SUGGESTION_FIELDS)[number]
 export interface QuickSuggestionInput {
   category_id?: string | null
   schedule?: string | null
+  opening_hours?: unknown
   age_range?: unknown
   location?: unknown
   metadata?: Record<string, unknown> | null
@@ -83,7 +86,10 @@ export function missingQuickSuggestionFields(
     category: !!suggestion.category_id,
     ages: ageIds.length > 0,
     hours:
-      metadata.hours_unknown === true || !!text(suggestion.schedule) || openingHours.length > 0,
+      metadata.hours_unknown === true ||
+      hasKnownOpeningHours(suggestion.opening_hours) ||
+      !!text(suggestion.schedule) ||
+      openingHours.length > 0,
     title: hasEntries(metadata.title_i18n),
   }
   return QUICK_SUGGESTION_FIELDS.filter((field) => !checks[field])

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatClock, type OpeningStatus } from '@mundopekes/core'
 import type { AgeSpanYears } from '#shared/types/search'
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
   isFree?: boolean
   price?: number | null
   isOpenNow?: boolean | null
+  status?: OpeningStatus | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -16,9 +18,48 @@ const props = withDefaults(defineProps<Props>(), {
   isFree: false,
   price: null,
   isOpenNow: null,
+  status: null,
 })
 
 const { t, locale } = useI18n()
+
+const weekdayLabel = (date: string) =>
+  new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`)
+  )
+
+function describeOpenStatus(status: Extract<OpeningStatus, { kind: 'open' }>): string {
+  const closing = t(status.closesNextDay ? 'detail.openUntilNextDay' : 'detail.openUntil', {
+    time: formatClock(status.closesAt),
+  })
+  return status.lastEntry === null
+    ? closing
+    : `${closing} · ${t('detail.lastEntry', { time: formatClock(status.lastEntry) })}`
+}
+
+function describeClosedStatus(status: Extract<OpeningStatus, { kind: 'closed' }>): string {
+  const next = status.nextOpening
+  if (!next) return t('detail.closedNow')
+  const time = formatClock(next.minutes)
+  if (next.dayOffset === 0) return t('detail.opensToday', { time })
+  if (next.dayOffset === 1) return t('detail.opensTomorrow', { time })
+  return t('detail.opensOn', { day: weekdayLabel(next.date), time })
+}
+
+const statusFact = computed<{ label: string; isOpen: boolean } | null>(() => {
+  const status = props.status
+  if (status?.kind === 'open') return { label: describeOpenStatus(status), isOpen: true }
+  if (status?.kind === 'closed') return { label: describeClosedStatus(status), isOpen: false }
+  if (status?.kind === 'by_appointment') return { label: t('detail.byAppointment'), isOpen: false }
+  if (status?.kind === 'temporarily_closed') {
+    return { label: t('detail.temporarilyClosed'), isOpen: false }
+  }
+  if (props.isOpenNow === null) return null
+  return {
+    label: props.isOpenNow ? t('detail.openNow') : t('detail.closedNow'),
+    isOpen: props.isOpenNow,
+  }
+})
 
 const priceLabel = computed(() => {
   if (props.isFree || props.price === 0) return t('results.free')
@@ -42,12 +83,13 @@ const priceLabel = computed(() => {
         <bdi>{{ priceLabel }}</bdi>
       </li>
       <li
-        v-if="isOpenNow !== null"
+        v-if="statusFact"
         class="detail-summary__fact"
-        :class="isOpenNow ? 'detail-summary__fact--open' : 'detail-summary__fact--closed'"
+        :class="statusFact.isOpen ? 'detail-summary__fact--open' : 'detail-summary__fact--closed'"
+        data-testid="opening-status"
       >
         <UiIcon name="i-hugeicons-clock-01" :size="16" />
-        {{ isOpenNow ? t('detail.openNow') : t('detail.closedNow') }}
+        <bdi>{{ statusFact.label }}</bdi>
       </li>
     </ul>
   </header>

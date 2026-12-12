@@ -16,9 +16,7 @@
 //     que ya existía en ActivitiesSlideover.
 // Sin i18n propio — todas las etiquetas llegan por prop (bag `labels`), igual
 // que el resto de los componentes Ui* de este directorio.
-import type { WizardSchedule } from '../../../domain/types/schedule'
 import type { FieldI18nStatus } from '../../../domain/types/i18n-status'
-import type { ScheduleEditorLabels } from './ScheduleEditor.vue'
 import type { ImageUploaderLabels } from './ImageUploader.vue'
 
 interface AgeOption {
@@ -71,7 +69,6 @@ export interface EntityFormLabels {
   free: string
   options: string
   strollerFriendly: string
-  openWeekends: string
   hasShadow: string
   hasBathrooms: string
   placeAttributes: string
@@ -81,7 +78,6 @@ export interface EntityFormLabels {
   images: string
   loading: string
   i18nField: I18nFieldLabels
-  scheduleEditor: ScheduleEditorLabels
   imageUploader: ImageUploaderLabels
 }
 
@@ -103,12 +99,9 @@ const props = defineProps<{
 
   ageRangeIds: number[]
   bestSeason: string[]
-  scheduleStructured: WizardSchedule
-  hoursUnknown: boolean
   isFree: boolean
   price: number | null
   strollerFriendly: boolean
-  openWeekends: boolean
   hasShadow: boolean
   hasBathrooms: boolean
   hasSafeRoom?: boolean
@@ -122,7 +115,6 @@ const props = defineProps<{
   ageLabels?: Record<string, string>
   seasonLabels?: Record<string, string>
   allAgeId?: number
-  googleHoursText?: string
   googlePhotos?: string[]
   uploadFn?: (url: string) => Promise<string>
 
@@ -151,12 +143,9 @@ const emit = defineEmits<{
   'update:website': [value: string]
   'update:ageRangeIds': [value: number[]]
   'update:bestSeason': [value: string[]]
-  'update:scheduleStructured': [value: WizardSchedule]
-  'update:hoursUnknown': [value: boolean]
   'update:isFree': [value: boolean]
   'update:price': [value: number | null]
   'update:strollerFriendly': [value: boolean]
-  'update:openWeekends': [value: boolean]
   'update:hasShadow': [value: boolean]
   'update:hasBathrooms': [value: boolean]
   'update:hasSafeRoom': [value: boolean]
@@ -336,12 +325,9 @@ const showPlaceIdentity = computed(() => props.showPlaceIdentity !== false)
     v-if="type === 'activity' || type === 'suggestion'"
     :age-range-ids="ageRangeIds"
     :best-season="bestSeason"
-    :schedule-structured="scheduleStructured"
-    :hours-unknown="hoursUnknown"
     :is-free="isFree"
     :price="price"
     :stroller-friendly="strollerFriendly"
-    :open-weekends="openWeekends"
     :has-shadow="hasShadow"
     :has-bathrooms="hasBathrooms"
     :website="activityWebsite"
@@ -351,7 +337,6 @@ const showPlaceIdentity = computed(() => props.showPlaceIdentity !== false)
     :age-labels="ageLabels"
     :season-labels="seasonLabels"
     :all-age-id="allAgeId"
-    :google-hours-text="googleHoursText"
     :google-photos="googlePhotos"
     :upload-fn="uploadFn"
     :ages-label="labels.ages"
@@ -360,27 +345,26 @@ const showPlaceIdentity = computed(() => props.showPlaceIdentity !== false)
     :free-label="labels.free"
     :options-label="labels.options"
     :stroller-friendly-label="labels.strollerFriendly"
-    :open-weekends-label="labels.openWeekends"
     :has-shadow-label="labels.hasShadow"
     :has-bathrooms-label="labels.hasBathrooms"
     :website-label="labels.activityWebsite"
     :images-label="labels.images"
     :loading-label="labels.loading"
-    :schedule-labels="labels.scheduleEditor"
     :image-uploader-labels="labels.imageUploader"
     @update:age-range-ids="emit('update:ageRangeIds', $event)"
     @update:best-season="emit('update:bestSeason', $event)"
-    @update:schedule-structured="emit('update:scheduleStructured', $event)"
-    @update:hours-unknown="emit('update:hoursUnknown', $event)"
     @update:is-free="emit('update:isFree', $event)"
     @update:price="emit('update:price', $event)"
     @update:stroller-friendly="emit('update:strollerFriendly', $event)"
-    @update:open-weekends="emit('update:openWeekends', $event)"
     @update:has-shadow="emit('update:hasShadow', $event)"
     @update:has-bathrooms="emit('update:hasBathrooms', $event)"
     @update:website="emit('update:activityWebsite', $event)"
     @update:images="emit('update:images', $event)"
-  />
+  >
+    <template #hours>
+      <slot name="hours" />
+    </template>
+  </UiActivityFields>
 
   <UiImageUploader
     v-if="type === 'place'"
