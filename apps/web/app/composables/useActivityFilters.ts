@@ -345,10 +345,6 @@ export const useActivityFilters = () => {
       query = query.eq('stroller_friendly', true)
     }
 
-    if (filters.open_weekends) {
-      query = query.eq('open_weekends', true)
-    }
-
     if (hasAgeFilter) {
       // Overlap de rangos: el age_range del pivot debe solaparse con
       // [age_min, age_max] — misma condición que antes se aplicaba en JS.
@@ -364,6 +360,9 @@ export const useActivityFilters = () => {
     return { query: query.order('created_at', { ascending: false }) }
   }
 
+  const matchesWeekendFilter = (activity: Activity, filters: ActivityFilters): boolean =>
+    !filters.open_weekends || activity.open_weekends
+
   // ── Fetch principal (sin paginar) — usado por la vista Mapa, que
   // necesita el set completo de resultados para posicionar los pines ──
   const fetchFilteredActivities = async (filters: ActivityFilters): Promise<Activity[]> => {
@@ -377,7 +376,9 @@ export const useActivityFilters = () => {
       return []
     }
 
-    return (data ?? []).map(normalizeActivity)
+    return (data ?? [])
+      .map(normalizeActivity)
+      .filter((activity) => matchesWeekendFilter(activity, filters))
   }
 
   // ── Fetch paginado — usado por la grilla en vista Lista ──
@@ -399,7 +400,12 @@ export const useActivityFilters = () => {
       return { data: [], total: 0 }
     }
 
-    return { data: (data ?? []).map(normalizeActivity), total: count ?? 0 }
+    return {
+      data: (data ?? [])
+        .map(normalizeActivity)
+        .filter((activity) => matchesWeekendFilter(activity, filters)),
+      total: count ?? 0,
+    }
   }
 
   return {

@@ -74,6 +74,7 @@ watch(
         :is-free="place.isFree"
         :price="place.price"
         :is-open-now="place.hours.isOpenNow"
+        :status="place.hours.status"
       />
       <DetailQuickActions :contact="place.contact" target-type="place" :target-id="place.id" />
       <DetailSection v-if="description" :title="t('detail.about')">

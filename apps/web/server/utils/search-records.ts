@@ -1,5 +1,6 @@
 import {
   parseOpeningHoursText,
+  type HoursSource,
   SEARCH_AMENITIES,
   SEARCH_AMENITY_METADATA_KEYS,
   SEARCH_DISCOUNTS,
@@ -9,8 +10,8 @@ import {
   type SearchAmenity,
   type SearchDiscount,
   type SearchRecord,
-  type WeeklyHours,
 } from '@mundopekes/core'
+import { parseOpeningHours, wizardScheduleToOpeningHours } from '@mundopekes/schemas'
 import { SCHEDULE_DAYS, type WizardSchedule } from '@mundopekes/types'
 import type { AgeSpanYears, LocalizedText, SearchResultItem } from '#shared/types/search'
 
@@ -53,6 +54,7 @@ export interface ActivityRow {
   created_at: string | null
   metadata: Record<string, unknown> | null
   category_id: string | null
+  opening_hours?: unknown
   place: PlaceRow | PlaceRow[] | null
   age_ranges: { age_range: { min_months: number; max_months: number } | null }[] | null
 }
@@ -86,24 +88,22 @@ function isWizardSchedule(value: unknown): value is WizardSchedule {
   return SCHEDULE_DAYS.every((day) => typeof (value as Record<string, unknown>)[day] === 'object')
 }
 
-function scheduleToHours(schedule: WizardSchedule): WeeklyHours | null {
-  return parseOpeningHoursText(
-    SCHEDULE_DAYS.map((day) => {
-      const { open, start, end } = schedule[day]
-      return open ? `${day}: ${start}–${end}` : `${day}: closed`
-    })
-  )
-}
-
-function placeHours(place: PlaceRow | null): WeeklyHours | null {
+function placeHours(place: PlaceRow | null): HoursSource | null {
   const lines = place?.metadata?.opening_hours_text
   if (!Array.isArray(lines)) return null
-  return parseOpeningHoursText(lines.filter((line): line is string => typeof line === 'string'))
+  const weekly = parseOpeningHoursText(
+    lines.filter((line): line is string => typeof line === 'string')
+  )
+  return weekly ? { kind: 'weekly', weekly } : null
 }
 
-function activityHours(activity: ActivityRow, place: PlaceRow | null): WeeklyHours | null {
+function activityHours(activity: ActivityRow, place: PlaceRow | null): HoursSource | null {
+  const structured = parseOpeningHours(activity.opening_hours)
+  if (structured.mode !== 'unknown') return { kind: 'structured', openingHours: structured }
   const schedule = activity.metadata?.schedule_structured
-  return (isWizardSchedule(schedule) ? scheduleToHours(schedule) : null) ?? placeHours(place)
+  const legacy = isWizardSchedule(schedule) ? wizardScheduleToOpeningHours(schedule) : null
+  if (legacy && legacy.mode !== 'unknown') return { kind: 'structured', openingHours: legacy }
+  return placeHours(place)
 }
 
 function activityAgeRanges(activity: ActivityRow): AgeRangeMonths[] {
@@ -202,7 +202,7 @@ function toActivityRecord(
     isFree,
     price: activity.price,
     ageRanges,
-    weeklyHours: activityHours(activity, place),
+    hours: activityHours(activity, place),
     amenities: amenitiesFrom(activitySources(activity, place)),
     discounts: discountsFrom(activitySources(activity, place)),
     location: placeLocation(place),
@@ -241,7 +241,7 @@ function toPlaceRecord(
     isFree,
     price,
     ageRanges,
-    weeklyHours: placeHours(place),
+    hours: placeHours(place),
     amenities: mergeValues(SEARCH_AMENITIES, [
       amenitiesFrom([place.metadata]),
       ...activities.map((record) => record.amenities),

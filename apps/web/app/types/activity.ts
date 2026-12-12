@@ -2,6 +2,8 @@
  * Types para Activities
  */
 
+import type { OpeningHours } from '@mundopekes/core'
+
 // ── Entidades relacionadas ────────────────────────────────────────
 
 export interface City {
@@ -70,6 +72,7 @@ export interface Activity {
   price: number | null
   is_free: boolean
   stroller_friendly: boolean
+  opening_hours: OpeningHours
   open_weekends: boolean
   schedule: string | null
   images: string[]

@@ -3,12 +3,14 @@ import type { SearchDataset } from '../../server/utils/search-records'
 
 let mockQuery: Record<string, unknown> = {}
 let mockDataset: SearchDataset
+const calendarDays: { date: string; kind: string }[] = []
 const mockOccasions = [
   { key: 'hanukkah', name: { he: 'חנוכה' }, startsOn: '2026-12-05', endsOn: '2026-12-12' },
 ]
 
 vi.mock('../../server/utils/search-dataset', () => ({
   getSearchDataset: vi.fn(async () => mockDataset),
+  getCalendarDays: vi.fn(async () => calendarDays),
   getUpcomingOccasions: vi.fn(async () => mockOccasions),
 }))
 

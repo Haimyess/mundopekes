@@ -6,9 +6,11 @@ const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000'
 let routeId = ACTIVITY_ID
 let activityStatus: { status: string | null; placeStatus: string | null } | null = null
 let dataset: SearchDataset
+const calendarDays: { date: string; kind: string }[] = []
 
 vi.mock('../../server/utils/search-dataset', () => ({
   getSearchDataset: vi.fn(async () => dataset),
+  getCalendarDays: vi.fn(async () => calendarDays),
   getActivityStatus: vi.fn(async () => activityStatus),
 }))
 

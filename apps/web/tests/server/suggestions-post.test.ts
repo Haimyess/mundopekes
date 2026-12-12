@@ -83,7 +83,6 @@ const newActivity = (overrides = {}) => ({
   stroller_friendly: false,
   has_shadow: false,
   has_bathrooms: false,
-  open_weekends: true,
   schedule_structured: undefined,
   metadata: {},
   ...overrides,
@@ -295,6 +294,17 @@ describe('POST /api/suggestions — schedule text', () => {
     await handler(makeEvent(body))
     const rows = mockInsert.mock.calls[0][0]
     expect(rows[0].schedule).toContain('Lunes')
+    expect(rows[0].opening_hours).toMatchObject({
+      mode: 'regular',
+      seasons: [
+        {
+          from: '01-01',
+          to: '12-31',
+          weekly: { mon: [{ open: '09:00', close: '17:00', audience: 'public' }], fri: [] },
+        },
+      ],
+    })
+    expect(rows[0]).not.toHaveProperty('open_weekends')
   })
 
   it('schedule is empty string when hours_unknown=true', async () => {
@@ -303,6 +313,7 @@ describe('POST /api/suggestions — schedule text', () => {
     await handler(makeEvent(body))
     const rows = mockInsert.mock.calls[0][0]
     expect(rows[0].schedule).toBe('')
+    expect(rows[0].opening_hours.mode).toBe('unknown')
   })
 })
 

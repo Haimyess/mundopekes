@@ -5,9 +5,11 @@ let today = '2026-11-12'
 let occasions: { key: string; name: Record<string, string>; startsOn: string; endsOn: string }[] =
   []
 let dataset: SearchDataset
+const calendarDays: { date: string; kind: string }[] = []
 
 vi.mock('../../server/utils/search-dataset', () => ({
   getSearchDataset: vi.fn(async () => dataset),
+  getCalendarDays: vi.fn(async () => calendarDays),
   getUpcomingOccasions: vi.fn(async () => occasions),
 }))
 vi.mock('@mundopekes/core', async (importOriginal) => ({

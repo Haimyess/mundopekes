@@ -1,9 +1,10 @@
-import { isOpenNow, ISRAEL_TIME_ZONE, toZonedMoment } from '@mundopekes/core'
+import { ISRAEL_TIME_ZONE, todayIn } from '@mundopekes/core'
 import { entityIdSchema } from '@mundopekes/schemas'
 import type { ActivityDetail } from '#shared/types/detail'
 import { buildContact, metadataText, safeWebsite } from '../../utils/detail-contact'
 import { galleryImages } from '../../utils/detail-images'
-import { getActivityStatus, getSearchDataset } from '../../utils/search-dataset'
+import { buildDetailHours } from '../../utils/detail-hours'
+import { getActivityStatus, getCalendarDays, getSearchDataset } from '../../utils/search-dataset'
 import { buildActivityRecords, toListedResultItem } from '../../utils/search-records'
 
 const GONE_STATUSES = new Set(['archived', 'closed', 'inactive'])
@@ -28,7 +29,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 
   const { activity, record, place, category, siblings } = records
   const now = new Date()
-  const weekly = record.weeklyHours
+  const calendarDays = await getCalendarDays(event, todayIn(ISRAEL_TIME_ZONE, now))
   const contact = buildContact(place?.metadata, record.location)
 
   return {
@@ -54,11 +55,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
       : null,
     location: record.location,
     contact: { ...contact, website: safeWebsite(activity.metadata?.website) ?? contact.website },
-    hours: {
-      weekly,
-      isOpenNow: weekly ? isOpenNow(weekly, now) : null,
-      today: toZonedMoment(now, ISRAEL_TIME_ZONE).weekday,
-    },
+    hours: buildDetailHours(record.hours, now, calendarDays),
     amenities: [...record.amenities],
     discounts: [...record.discounts],
     isFree: record.isFree,

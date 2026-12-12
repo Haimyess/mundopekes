@@ -40,6 +40,37 @@ const DetailGallery = (await import('~/app/components/detail/Gallery.vue')).defa
 const VenueCard = (await import('~/app/components/detail/VenueCard.vue')).default
 
 describe('DetailSummary', () => {
+  it('describes the opening status with closing, last entry and next opening times', () => {
+    const open = mount(Summary, {
+      props: {
+        title: 'Acuario',
+        status: { kind: 'open', closesAt: 1020, lastEntry: 900, closesNextDay: false },
+      },
+      global: { stubs: { UiIcon: true } },
+    })
+    expect(open.get('[data-testid="opening-status"]').text()).toBe(
+      'detail.openUntil:{"time":"17:00"} · detail.lastEntry:{"time":"15:00"}'
+    )
+    expect(open.find('.detail-summary__fact--open').exists()).toBe(true)
+
+    const tomorrow = mount(Summary, {
+      props: {
+        title: 'Acuario',
+        status: { kind: 'closed', nextOpening: { date: '2026-12-15', minutes: 540, dayOffset: 1 } },
+      },
+      global: { stubs: { UiIcon: true } },
+    })
+    expect(tomorrow.get('[data-testid="opening-status"]').text()).toBe(
+      'detail.opensTomorrow:{"time":"09:00"}'
+    )
+
+    const appointment = mount(Summary, {
+      props: { title: 'Mago', status: { kind: 'by_appointment' }, isOpenNow: null },
+      global: { stubs: { UiIcon: true } },
+    })
+    expect(appointment.get('[data-testid="opening-status"]').text()).toBe('detail.byAppointment')
+  })
+
   it('shows the title as the page heading with ages, price and open state', () => {
     const wrapper = mount(Summary, {
       props: {
