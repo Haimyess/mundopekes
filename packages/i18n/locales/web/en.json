@@ -215,7 +215,24 @@
     },
     "aboutActivity": "About this activity",
     "moreAtPlace": "More at {place}",
-    "venue": "Place"
+    "venue": "Place",
+    "openUntil": "Open now · closes at {time}",
+    "openUntilNextDay": "Open now · closes at {time} after midnight",
+    "lastEntry": "last entry {time}",
+    "opensToday": "Closed · opens today at {time}",
+    "opensTomorrow": "Closed · opens tomorrow at {time}",
+    "opensOn": "Closed · opens {day} at {time}",
+    "byAppointment": "By appointment only",
+    "temporarilyClosed": "Temporarily closed",
+    "specialDays": "Special days",
+    "specialHours": "Special hours",
+    "verifiedOn": "Hours verified on {date}",
+    "dayKinds": {
+      "chag": "Holiday",
+      "erev_chag": "Holiday eve",
+      "chol_hamoed": "Chol HaMoed",
+      "school_vacation": "School vacation"
+    }
   },
   "map": {
     "unavailable": "The map is not available right now."

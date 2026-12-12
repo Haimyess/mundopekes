@@ -74,3 +74,22 @@ export type {
   BusinessRequestStatusUpdate,
   BusinessRole,
 } from './business'
+export {
+  calendarDaySchema,
+  clockSchema,
+  dayRuleSchema,
+  hasKnownOpeningHours,
+  isoDateSchema,
+  monthDaySchema,
+  OPENING_HOURS_LIMITS,
+  openingExceptionSchema,
+  openingHoursSchema,
+  openingHoursToJson,
+  openingSeasonSchema,
+  openingSlotListSchema,
+  openingSlotSchema,
+  parseOpeningHours,
+  resolveOpeningHours,
+  wizardScheduleToOpeningHours,
+} from './opening-hours'
+export type { LegacyScheduleMetadata, OpeningHoursInput } from './opening-hours'

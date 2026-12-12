@@ -215,7 +215,24 @@
     },
     "aboutActivity": "О занятии",
     "moreAtPlace": "Ещё в месте «{place}»",
-    "venue": "Место"
+    "venue": "Место",
+    "openUntil": "Открыто сейчас · закрывается в {time}",
+    "openUntilNextDay": "Открыто сейчас · закрывается в {time} после полуночи",
+    "lastEntry": "последний вход в {time}",
+    "opensToday": "Закрыто · откроется сегодня в {time}",
+    "opensTomorrow": "Закрыто · откроется завтра в {time}",
+    "opensOn": "Закрыто · откроется {day} в {time}",
+    "byAppointment": "Только по предварительной записи",
+    "temporarilyClosed": "Временно закрыто",
+    "specialDays": "Особые дни",
+    "specialHours": "Особые часы",
+    "verifiedOn": "Расписание проверено {date}",
+    "dayKinds": {
+      "chag": "Праздник",
+      "erev_chag": "Канун праздника",
+      "chol_hamoed": "Холь а-моэд",
+      "school_vacation": "Школьные каникулы"
+    }
   },
   "map": {
     "unavailable": "Карта сейчас недоступна."

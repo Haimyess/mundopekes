@@ -10,6 +10,14 @@
     "invalidOption": "Selecciona una opción válida",
     "selectAtLeastOne": "Selecciona al menos una opción",
     "invalidNumber": "Introduce un número válido",
-    "payloadTooLarge": "Los datos enviados son demasiado grandes"
+    "payloadTooLarge": "Los datos enviados son demasiado grandes",
+    "invalidTime": "Usa el formato HH:MM, por ejemplo 09:30",
+    "invalidMonthDay": "Usa el formato MM-DD con una fecha real, por ejemplo 11-01",
+    "invalidDate": "Introduce una fecha válida",
+    "invalidDateRange": "La fecha final no puede ser anterior a la inicial",
+    "lastEntryOutsideSlot": "La última entrada debe estar entre la apertura y el cierre",
+    "overlappingSlots": "Las franjas de este día se superponen",
+    "overlappingSeasons": "Las temporadas se superponen",
+    "missingSeasons": "Agrega al menos una temporada"
   }
 }
