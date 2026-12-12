@@ -1188,5 +1188,72 @@
       "updated": "Solicitud actualizada",
       "unknownError": "Error desconocido"
     }
+  },
+  "openingHoursEditor": {
+    "title": "Horario",
+    "modeLegend": "Tipo de horario",
+    "modes": {
+      "regular": "Horario regular",
+      "by_appointment": "Solo con reserva previa",
+      "temporarily_closed": "Cerrado temporalmente",
+      "unknown": "Horario desconocido"
+    },
+    "googleHours": "Horario de Google",
+    "useGoogleHours": "Usar el horario de Google",
+    "seasonsLegend": "Temporadas",
+    "seasonLegend": "Temporada {number}",
+    "seasonFrom": "Desde (MM-DD)",
+    "seasonTo": "Hasta (MM-DD)",
+    "addSeason": "Agregar temporada",
+    "removeSeason": "Quitar temporada {number}",
+    "copyToWeekdays": "Copiar el domingo a lunes–jueves",
+    "closedDay": "Cerrado",
+    "addSlot": "Agregar franja ({day})",
+    "removeSlot": "Quitar franja {number} ({day})",
+    "slotOpen": "Abre",
+    "slotClose": "Cierra",
+    "slotLastEntry": "Última entrada",
+    "slotGroupsOnly": "Solo grupos",
+    "dayTypesLegend": "Feriados y vacaciones",
+    "dayTypes": {
+      "chag": "Feriado",
+      "erevChag": "Víspera de feriado",
+      "cholHamoed": "Jol HaMoed",
+      "schoolVacation": "Vacaciones escolares"
+    },
+    "rules": {
+      "inherit": "Horario normal del día",
+      "as_fri": "Como un viernes",
+      "as_sat": "Como un sábado",
+      "closed": "Cerrado",
+      "custom": "Horario propio"
+    },
+    "exceptionsLegend": "Excepciones por fecha",
+    "exceptionFrom": "Desde",
+    "exceptionTo": "Hasta",
+    "exceptionClosed": "Cerrado esos días",
+    "exceptionSlots": "Horario de la excepción",
+    "addException": "Agregar excepción",
+    "removeException": "Quitar excepción {number}",
+    "notesLabel": "Nota para visitantes ({locale})",
+    "sourceUrl": "URL de la fuente",
+    "verifiedAt": "Verificado el",
+    "markVerifiedToday": "Marcar verificado hoy",
+    "valid": "El horario es válido",
+    "invalid": "Corrige los errores del horario antes de guardar",
+    "errors": {
+      "invalidTime": "Usa el formato HH:MM",
+      "invalidMonthDay": "Usa el formato MM-DD con una fecha real",
+      "invalidDate": "Introduce una fecha válida",
+      "invalidDateRange": "La fecha final no puede ser anterior a la inicial",
+      "lastEntryOutsideSlot": "La última entrada debe estar entre la apertura y el cierre",
+      "overlappingSlots": "Las franjas se superponen",
+      "overlappingSeasons": "Las temporadas se superponen",
+      "missingSeasons": "Agrega al menos una temporada",
+      "invalidOption": "Opción inválida",
+      "invalidUrl": "Introduce un enlace válido",
+      "tooLong": "Demasiado largo",
+      "invalid": "Valor inválido"
+    }
   }
 }

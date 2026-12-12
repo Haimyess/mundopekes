@@ -1,6 +1,9 @@
 // Pure helper extracted from SuggestionsSlideover.saveEdit / startEditing
 // for unit-testability. Does not change any runtime behaviour.
 
+import type { OpeningHours } from '@mundopekes/core'
+import { resolveOpeningHours } from '@mundopekes/schemas'
+
 export type EditForm = {
   name_i18n: Record<string, string>
   description_i18n: Record<string, string>
@@ -9,7 +12,7 @@ export type EditForm = {
   age_range_ids: number[]
   best_season: string[]
   stroller_friendly: boolean
-  open_weekends: boolean
+  opening_hours: OpeningHours
   is_free: boolean
   schedule: string
   meta_title_i18n: Record<string, string>
@@ -25,6 +28,7 @@ export type SuggestionMetaForEdit = {
   website?: string | null
   opening_hours_text?: string[] | null
   hours_unknown?: boolean | null
+  schedule_structured?: unknown
 }
 
 /** Builds the PUT body that saveEdit sends to the server. */
@@ -37,7 +41,7 @@ export function buildSaveBody(form: EditForm) {
     age_range: { ids: form.age_range_ids },
     best_season: form.best_season,
     stroller_friendly: form.stroller_friendly,
-    open_weekends: form.open_weekends,
+    opening_hours: form.opening_hours,
     is_free: form.is_free,
     schedule: form.schedule,
     metadata: {
@@ -62,7 +66,7 @@ export function initEditForm(
     age_range?: { ids?: number[] } | null
     best_season?: string[] | null
     stroller_friendly?: boolean
-    open_weekends?: boolean
+    opening_hours?: unknown
     is_free?: boolean
     schedule?: string | null
     metadata?: unknown
@@ -80,7 +84,7 @@ export function initEditForm(
     age_range_ids: [...(suggestion.age_range?.ids ?? [])],
     best_season: [...(suggestion.best_season ?? [])],
     stroller_friendly: suggestion.stroller_friendly ?? false,
-    open_weekends: suggestion.open_weekends ?? false,
+    opening_hours: resolveOpeningHours(suggestion.opening_hours, meta),
     is_free: suggestion.is_free ?? false,
     schedule: suggestion.schedule ?? '',
     meta_title_i18n: { ...(meta.title_i18n ?? {}) },

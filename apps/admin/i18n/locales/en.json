@@ -1188,5 +1188,72 @@
       "updated": "Request updated",
       "unknownError": "Unknown error"
     }
+  },
+  "openingHoursEditor": {
+    "title": "Opening hours",
+    "modeLegend": "Hours type",
+    "modes": {
+      "regular": "Regular hours",
+      "by_appointment": "By appointment only",
+      "temporarily_closed": "Temporarily closed",
+      "unknown": "Hours unknown"
+    },
+    "googleHours": "Google hours",
+    "useGoogleHours": "Use the Google hours",
+    "seasonsLegend": "Seasons",
+    "seasonLegend": "Season {number}",
+    "seasonFrom": "From (MM-DD)",
+    "seasonTo": "To (MM-DD)",
+    "addSeason": "Add season",
+    "removeSeason": "Remove season {number}",
+    "copyToWeekdays": "Copy Sunday to Monday–Thursday",
+    "closedDay": "Closed",
+    "addSlot": "Add time slot ({day})",
+    "removeSlot": "Remove slot {number} ({day})",
+    "slotOpen": "Opens",
+    "slotClose": "Closes",
+    "slotLastEntry": "Last entry",
+    "slotGroupsOnly": "Groups only",
+    "dayTypesLegend": "Holidays and vacations",
+    "dayTypes": {
+      "chag": "Holiday",
+      "erevChag": "Holiday eve",
+      "cholHamoed": "Chol HaMoed",
+      "schoolVacation": "School vacation"
+    },
+    "rules": {
+      "inherit": "Regular hours for that day",
+      "as_fri": "Like a Friday",
+      "as_sat": "Like a Saturday",
+      "closed": "Closed",
+      "custom": "Custom hours"
+    },
+    "exceptionsLegend": "Date exceptions",
+    "exceptionFrom": "From",
+    "exceptionTo": "To",
+    "exceptionClosed": "Closed on those days",
+    "exceptionSlots": "Exception hours",
+    "addException": "Add exception",
+    "removeException": "Remove exception {number}",
+    "notesLabel": "Note for visitors ({locale})",
+    "sourceUrl": "Source URL",
+    "verifiedAt": "Verified on",
+    "markVerifiedToday": "Mark verified today",
+    "valid": "The schedule is valid",
+    "invalid": "Fix the schedule errors before saving",
+    "errors": {
+      "invalidTime": "Use the HH:MM format",
+      "invalidMonthDay": "Use the MM-DD format with a real date",
+      "invalidDate": "Enter a valid date",
+      "invalidDateRange": "The end date can't be before the start date",
+      "lastEntryOutsideSlot": "Last entry must be between opening and closing",
+      "overlappingSlots": "Time slots overlap",
+      "overlappingSeasons": "Seasons overlap",
+      "missingSeasons": "Add at least one season",
+      "invalidOption": "Invalid option",
+      "invalidUrl": "Enter a valid link",
+      "tooLong": "Too long",
+      "invalid": "Invalid value"
+    }
   }
 }

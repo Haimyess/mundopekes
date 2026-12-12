@@ -1,7 +1,7 @@
 <script setup lang="ts">
 interface Props {
   modelValue?: string // ← Solo string, no number
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url'
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'time' | 'date'
   placeholder?: string
   disabled?: boolean
   required?: boolean

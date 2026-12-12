@@ -1,4 +1,5 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { normalizeOpeningHoursBody } from '../../utils/opening-hours-input'
 import { translateI18nField } from '../../utils/translate'
 import type { FieldI18nStatus } from '../../utils/translate'
 import { syncActivityPivots } from '../../utils/activity-pivots'
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event) => {
   }
   delete body.title_i18n_status
   delete body.description_i18n_status
+  normalizeOpeningHoursBody(body)
 
   // Duplicate check — non-blocking, same pattern as places/index.post.ts and
   // the public suggestion flow (findExperienceDuplicates: cross-layer

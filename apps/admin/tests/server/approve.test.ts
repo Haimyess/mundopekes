@@ -99,7 +99,7 @@ const makeSuggestion = (overrides: Record<string, unknown> = {}) => ({
   best_season: ['spring', 'summer'],
   is_free: false,
   stroller_friendly: true,
-  open_weekends: true,
+  opening_hours: { version: 1, mode: 'unknown' },
   schedule: 'Lunes–Viernes 9–17',
   images: [],
   metadata: {
@@ -542,6 +542,72 @@ describe('approve.post — activity payload', () => {
     expect(capturedActivity?.schedule).toBeNull()
     const meta = capturedActivity?.metadata as Record<string, unknown>
     expect(meta?.hours_unknown).toBe(true)
+  })
+
+  const captureActivityInsert = (suggestion: ReturnType<typeof makeSuggestion>) => {
+    const captured: { activity: Record<string, unknown> | null } = { activity: null }
+    mockSupabase.from.mockImplementation((table: string) => {
+      if (table === 'activities') {
+        return {
+          insert: vi.fn((data) => {
+            captured.activity = data as Record<string, unknown>
+            return {
+              select: vi.fn(() => ({
+                single: vi.fn().mockResolvedValue({ data: { id: 'act-001' }, error: null }),
+              })),
+            }
+          }),
+        }
+      }
+      return buildTableMock(table, { suggestions: suggestion })
+    })
+    return captured
+  }
+
+  it('copies structured opening_hours from the suggestion', async () => {
+    const openingHours = {
+      version: 1,
+      mode: 'by_appointment',
+      seasons: [],
+      dayTypes: {},
+      exceptions: [],
+      notesI18n: {},
+      verifiedAt: null,
+      sourceUrl: null,
+    }
+    const captured = captureActivityInsert(makeSuggestion({ opening_hours: openingHours }))
+
+    await handler(makeEvent())
+    expect(captured.activity?.opening_hours).toEqual(openingHours)
+    expect(captured.activity).not.toHaveProperty('open_weekends')
+  })
+
+  it('converts the legacy wizard schedule when opening_hours is unknown', async () => {
+    const suggestion = makeSuggestion({
+      metadata: {
+        ...makeSuggestion().metadata,
+        schedule_structured: {
+          sunday: { open: true, start: '09:00', end: '17:00' },
+          monday: { open: false, start: '09:00', end: '17:00' },
+          tuesday: { open: false, start: '09:00', end: '17:00' },
+          wednesday: { open: false, start: '09:00', end: '17:00' },
+          thursday: { open: false, start: '09:00', end: '17:00' },
+          friday: { open: false, start: '09:00', end: '17:00' },
+          saturday: { open: true, start: '10:00', end: '14:00' },
+        },
+      },
+    })
+    const captured = captureActivityInsert(suggestion)
+
+    await handler(makeEvent())
+    const openingHours = captured.activity?.opening_hours as {
+      mode: string
+      seasons: { weekly: Record<string, unknown[]> }[]
+    }
+    expect(openingHours.mode).toBe('regular')
+    expect(openingHours.seasons[0]?.weekly.sat).toEqual([
+      { open: '10:00', close: '14:00', audience: 'public' },
+    ])
   })
 })
 

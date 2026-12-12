@@ -1,4 +1,5 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { normalizeOpeningHoursBody } from '../../utils/opening-hours-input'
 import { translateI18nField } from '../../utils/translate'
 import type { FieldI18nStatus } from '../../utils/translate'
 import { syncActivityPivots } from '../../utils/activity-pivots'
@@ -59,6 +60,7 @@ export default defineEventHandler(async (event) => {
   }
   delete body.title_i18n_status
   delete body.description_i18n_status
+  normalizeOpeningHoursBody(body)
 
   // Pivots no son columnas de `activities` — se escriben aparte en las tablas pivote
   const { age_range_ids, best_season, ...activityRow } = body

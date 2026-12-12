@@ -349,3 +349,47 @@ describe('PUT /api/suggestions/[id] — geocoding', () => {
     expect(loc.lng).toBe(34.8)
   })
 })
+
+describe('PUT /api/suggestions/[id] — opening_hours', () => {
+  it('rejects invalid opening_hours with 400 before writing', async () => {
+    await expect(
+      handler(
+        makeEvent({
+          opening_hours: {
+            version: 1,
+            mode: 'regular',
+            seasons: [
+              { from: '01-01', to: '12-31', weekly: { sun: [{ open: '25:00', close: '17:00' }] } },
+            ],
+          },
+        })
+      )
+    ).rejects.toMatchObject({ statusCode: 400 })
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
+  it('stores normalized opening_hours', async () => {
+    let capturedUpdate: Record<string, unknown> | undefined
+    mockUpdate.mockImplementation((data) => {
+      capturedUpdate = data as Record<string, unknown>
+      return {
+        eq: vi.fn(() => ({
+          select: vi.fn(() => ({
+            single: vi.fn().mockResolvedValue({ data: { id: 'sug-001' }, error: null }),
+          })),
+        })),
+      }
+    })
+
+    await handler(makeEvent({ opening_hours: { version: 1, mode: 'by_appointment' } }))
+
+    expect(capturedUpdate?.opening_hours).toMatchObject({
+      version: 1,
+      mode: 'by_appointment',
+      seasons: [],
+      exceptions: [],
+      sourceUrl: null,
+    })
+    expect(capturedUpdate).not.toHaveProperty('open_weekends')
+  })
+})
