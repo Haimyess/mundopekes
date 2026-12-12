@@ -3,6 +3,7 @@ import { ISRAEL_TIME_ZONE, toZonedMoment, type Weekday, type ZonedMoment } from 
 export interface TimeInterval {
   start: number
   end: number
+  lastEntry?: number
 }
 
 export type WeeklyHours = Partial<Record<Weekday, readonly TimeInterval[]>>
@@ -121,12 +122,14 @@ function previousWeekday(weekday: Weekday): Weekday {
 export function isOpenAt(hours: WeeklyHours, moment: Omit<ZonedMoment, 'date'>): boolean | null {
   const today = hours[moment.weekday]
   const yesterday = hours[previousWeekday(moment.weekday)]
-  const isOpenFromYesterday = (yesterday ?? []).some(
-    ({ end }) => end > MINUTES_PER_DAY && moment.minutes < end - MINUTES_PER_DAY
-  )
+  const isOpenFromYesterday = (yesterday ?? []).some(({ end, lastEntry = end }) => {
+    return lastEntry > MINUTES_PER_DAY && moment.minutes < lastEntry - MINUTES_PER_DAY
+  })
   if (isOpenFromYesterday) return true
   if (!today) return null
-  return today.some(({ start, end }) => moment.minutes >= start && moment.minutes < end)
+  return today.some(
+    ({ start, end, lastEntry = end }) => moment.minutes >= start && moment.minutes < lastEntry
+  )
 }
 
 export function isOpenNow(

@@ -1,6 +1,12 @@
-import { addDays, daysBetween, weekdayOf, type DateRange, type ZonedMoment } from './calendar'
+import type { DateRange, ZonedMoment } from './calendar'
 import { rankByAgeFit, type AgeFit, type AgeRangeMonths } from './ages'
-import { isOpenAt, type WeeklyHours } from './opening-hours'
+import {
+  datesInRange,
+  isAvailableOn,
+  isOpenForEntryAt,
+  type CalendarIndex,
+  type HoursSource,
+} from './opening-schedule'
 import { distanceKm, isInBounds, type GeoBounds, type GeoPoint } from './geo'
 import { matchesSearchText } from './text'
 
@@ -48,7 +54,7 @@ export interface SearchRecord {
   isFree: boolean
   price: number | null
   ageRanges: readonly AgeRangeMonths[]
-  weeklyHours: WeeklyHours | null
+  hours: HoursSource | null
   amenities: readonly SearchAmenity[]
   discounts: readonly SearchDiscount[]
   location: GeoPoint | null
@@ -65,7 +71,8 @@ export interface SearchCriteria {
   amenities?: readonly SearchAmenity[]
   discounts?: readonly SearchDiscount[]
   priceBand?: SearchPriceBand
-  openAt?: Omit<ZonedMoment, 'date'> | null
+  openAt?: ZonedMoment | null
+  calendar?: CalendarIndex
   origin?: GeoPoint | null
   radiusKm?: number
   bounds?: GeoBounds | null
@@ -97,32 +104,39 @@ export interface SearchPage<T extends SearchRecord> {
   facets: SearchFacets
 }
 
-const DAYS_PER_WEEK = 7
-
-export function isAvailableInRange(hours: WeeklyHours | null, range: DateRange): boolean {
+export function isAvailableInRange(
+  hours: HoursSource | null,
+  range: DateRange,
+  calendar?: CalendarIndex
+): boolean {
   if (!hours) return true
-  const dayCount = Math.min(daysBetween(range.from, range.to) + 1, DAYS_PER_WEEK)
-  return Array.from(
-    { length: dayCount },
-    (_, offset) => hours[weekdayOf(addDays(range.from, offset))]
-  ).some((intervals) => intervals === undefined || intervals.length > 0)
+  return datesInRange(range).some((date) => isAvailableOn(hours, date, calendar))
 }
 
 function isFreeRecord(record: SearchRecord): boolean {
   return record.isFree || record.price === 0
 }
 
-function isOpenAtMoment(hours: WeeklyHours | null, moment: Omit<ZonedMoment, 'date'>): boolean {
-  return hours !== null && isOpenAt(hours, moment) === true
+function isOpenAtMoment(
+  hours: HoursSource | null,
+  moment: ZonedMoment,
+  calendar: CalendarIndex | undefined
+): boolean {
+  return isOpenForEntryAt(hours, moment, calendar) === true
 }
 
 function matchesBaseCriteria(record: SearchRecord, criteria: SearchCriteria): boolean {
   if (criteria.text && !matchesSearchText(record.searchText, criteria.text)) return false
   if (criteria.isFree && !isFreeRecord(record)) return false
-  if (criteria.dateRange && !isAvailableInRange(record.weeklyHours, criteria.dateRange)) {
+  if (
+    criteria.dateRange &&
+    !isAvailableInRange(record.hours, criteria.dateRange, criteria.calendar)
+  ) {
     return false
   }
-  if (criteria.openAt && !isOpenAtMoment(record.weeklyHours, criteria.openAt)) return false
+  if (criteria.openAt && !isOpenAtMoment(record.hours, criteria.openAt, criteria.calendar)) {
+    return false
+  }
   if (!(criteria.amenities ?? []).every((amenity) => record.amenities.includes(amenity))) {
     return false
   }
